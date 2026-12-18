@@ -112,12 +112,15 @@ HashSet<ObjectInfo> _processed` and reduces each recipe exactly once, ever.
 
 ### The `CraftingObject` ambiguity
 
-Two global `CraftingObject` types exist — a class in `Pug.Base`
-(`objectID`/`amount`) and a struct in `Pug.ECS.Authoring`
-(`objectName`/`amount`) — and the runtime asmdef references both DLLs. Naming
-the type would raise `CS0104`. The patch therefore iterates ingredients with
-`var` and keys its idempotency guard on `HashSet<ObjectInfo>`, never naming
-`CraftingObject`.
+Two `CraftingObject` types exist — a global class in `Pug.Base`
+(`objectID`/`amount`), which `ObjectInfo.requiredObjectsToCraft` holds, and a
+struct nested in `InventoryItemAuthoring` (`objectName`/`amount`). Only the
+first is global, so a bare `CraftingObject` compiles and means the class; there
+is no `CS0104`. (Until 2026-12-18 this section said both were global and that
+naming one raised `CS0104`.) The bare name still does not say which of the two
+a reader holds, so the patch iterates ingredients with `var` and keys its
+idempotency guard on `HashSet<ObjectInfo>`, never naming `CraftingObject`. The
+core_keeper handbook's database-and-baking chapter has the details.
 
 `unity/` is the canonical source — a 1:1 mirror of the SDK's `Assets/` tree
 holding every file the Editor generates for the mod: the `.cs` sources, both
